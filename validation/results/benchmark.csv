@@ -1,0 +1,3 @@
+run_id,os,python,cpu,logical_cpus,system_GiB,xgb_threads,n,holdouts,trials_per_split,runs,elapsed_s,peak_RSS_MiB
+manuscript,Debian 13,3.12.16,AMD EPYC 9V74,9,9.73,2,388,5,15,1,85.17604871000003,247.6171875
+main_recheck,Debian 13,3.12.16,AMD EPYC 9V74,9,9.73,2,388,5,15,1,156.780019175,273.79296875

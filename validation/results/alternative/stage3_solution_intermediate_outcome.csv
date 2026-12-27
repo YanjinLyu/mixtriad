@@ -1,0 +1,6 @@
+recipe,consistency,raw_coverage,unique_coverage
+creator_reach * account_topic_focus * ~video_duration,0.951,0.388,0.027
+creator_reach * emotional_intensity * ~video_duration * visual_realism,0.956,0.289,0.054
+creator_reach * account_topic_focus * emotional_intensity,0.945,0.363,0.035
+account_topic_focus * emotional_intensity * ~video_duration * visual_realism,0.926,0.303,0.07
+creator_reach * account_topic_focus * visual_realism,0.926,0.368,0.026

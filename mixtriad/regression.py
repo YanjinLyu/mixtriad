@@ -21,7 +21,7 @@ def _design(df: pd.DataFrame, schema: Schema) -> pd.DataFrame:
     for c in schema.categorical:
         use = f"log_{c}" if c in schema.log_transform else c
         if use in X.columns:
-            dummies = pd.get_dummies(X[use].astype("category"), prefix=use, drop_first=True)
+            dummies = pd.get_dummies(X[use].astype("category").cat.remove_unused_categories(), prefix=use, drop_first=True)
             X = pd.concat([X.drop(columns=[use]), dummies.astype(float)], axis=1)
     return X.astype(float)
 
@@ -61,7 +61,7 @@ def run_regressions(df: pd.DataFrame, schema: Schema) -> Dict[str, pd.DataFrame]
     if nb is not None:
         out["negbin"] = tidy(nb, nb_label)
         out["negbin"].attrs.update(nb_meta)
-    out["vif"] = vif_table(df, schema)
+    out["vif"] = vif_table(data, schema)
     return out
 
 def _fit_count_robustness(y: pd.Series, X: pd.DataFrame):

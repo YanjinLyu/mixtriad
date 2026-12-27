@@ -1,22 +1,34 @@
 {
-  "creator_reach": [
-    946.2,
-    11244.5,
-    99005.3
-  ],
-  "account_topic_focus": [
-    0.14,
-    0.4305,
-    0.7353
-  ],
-  "emotional_intensity": [
-    2.3,
-    4.03,
-    5.796
-  ],
-  "video_duration": [
-    18.57,
-    46.75,
-    93.83
-  ]
+  "creator_reach": {
+    "anchors": [
+      946.2,
+      11244.5,
+      99005.3
+    ],
+    "degenerate_percentiles": false
+  },
+  "account_topic_focus": {
+    "anchors": [
+      0.14,
+      0.4305,
+      0.7353
+    ],
+    "degenerate_percentiles": false
+  },
+  "emotional_intensity": {
+    "anchors": [
+      2.3,
+      4.03,
+      5.796
+    ],
+    "degenerate_percentiles": false
+  },
+  "video_duration": {
+    "anchors": [
+      18.57,
+      46.75,
+      93.83
+    ],
+    "degenerate_percentiles": false
+  }
 }

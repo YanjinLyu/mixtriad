@@ -1,0 +1,5 @@
+[PASS] QM differential oracle (exhaustive k=3)  (255 cases, 0 failures)
+[PASS] calibration anchors / monotonicity / crossover invariant  (403 cases, 0 failures)
+[PASS] set-measure bounds on random data  (150 cases, 0 failures)
+[PASS] micro end-to-end (Stage 1 + Stage 3)  (1 cases, 0 failures)
+selfcheck PASSED in 0.09 s (quick mode)

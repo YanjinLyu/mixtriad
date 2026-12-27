@@ -1,7 +1,13 @@
 # MixTriad
 
+**MixTriad 1.1.2 (main branch update)** · [Replication data and scripts](validation/README.md) · [Input handling](docs/input_handling.md) · [中文说明](START_CN.md)
+
+For reproducibility, cite the exact commit of this update. The original v1.1.2 tag and its archive predate these changes.
+
+The new preprocessing and category mapping features apply to Python. The browser companion is unchanged.
+
 [![CI](https://github.com/YanjinLyu/mixtriad/actions/workflows/ci.yml/badge.svg)](https://github.com/YanjinLyu/mixtriad/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22029183.svg)](https://doi.org/10.5281/zenodo.22029183)
+Previous archive · [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22029183.svg)](https://doi.org/10.5281/zenodo.22029183)
 
 **Three-stage mixed-methods triangulation for observational social-media research:
 parametric regression → Bayesian-optimised gradient boosting → fuzzy-set QCA (fsQCA), in one reproducible Python pipeline.**
@@ -14,12 +20,25 @@ moderate number of theorised antecedents (technology adoption, policy diffusion,
 health behaviour, crowdfunding success, ...) can be analysed with the same three
 commands.
 
+## Reproduce the paper's example
+
+Use a clean Python 3.12 environment on Linux x86-64 and run these commands from the repository root. Dependency versions affect the tuned model, even with fixed seeds.
+
+```bash
+python -m pip install -r validation/requirements-linux-py312.txt
+python -m pip install --no-deps .
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+mixtriad run examples/misinfo_config.yaml --outdir fresh_demo
+```
+
+Compare the tuned model in `fresh_demo/stage2_model_comparison.csv` with the reference values (RMSE 0.899, MAE 0.723, R² 0.812). See [validation](validation/README.md) for the additional experiments.
+
 ## Why
 
 - Researchers increasingly triangulate regression, machine-learning importance, and
   QCA in the same paper, yet today this requires juggling three ecosystems
   (R/Stata → Python → the standalone fsQCA GUI) with manual, error-prone hand-offs.
-- fsQCA in particular has no maintained, importable Python implementation. MixTriad
+- MixTriad
   provides direct calibration, necessity analysis, truth-table construction with
   consistency/PRI/frequency cut-offs, and Quine–McCluskey minimisation producing
   conservative, parsimonious, and intermediate solutions — as ordinary,
@@ -122,7 +141,7 @@ python -m pytest tests -q
 
 If you use MixTriad, please cite the accompanying SoftwareX article and this repository:
 
-> Y. Lyu, MixTriad: A Python toolkit for triangulating regression, gradient-boosting, and fuzzy-set QCA evidence in observational social-media research, SoftwareX (under review). Repository: https://github.com/YanjinLyu/mixtriad. Archived version: <https://doi.org/10.5281/zenodo.22029183> (see `CITATION.cff`).
+> Y. Lyu, MixTriad: A Python toolkit for triangulating regression, gradient-boosting, and fuzzy-set QCA evidence in observational social-media research, version 1.1.2. Repository: https://github.com/YanjinLyu/mixtriad. Historical archive: <https://doi.org/10.5281/zenodo.22029183> (see `CITATION.cff`).
 
 ## License
 

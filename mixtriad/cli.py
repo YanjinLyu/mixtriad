@@ -33,7 +33,9 @@ def main(argv=None):
                     controls=cfg.get("controls", []),
                     dimensions=cfg.get("dimensions", {}),
                     log_transform=cfg.get("log_transform", []),
-                    categorical=cfg.get("categorical", []))
+                    categorical=cfg.get("categorical", []),
+                    missing=cfg.get("missing", "drop"),
+                    category_sets=cfg.get("category_sets", {}))
     q = cfg.get("fsqca", {})
     spec = FsqcaSpec(anchors={k: tuple(v) for k, v in q.get("anchors", {}).items()} or None,
                      directional=q.get("directional"),

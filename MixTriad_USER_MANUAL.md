@@ -1,6 +1,9 @@
 # MixTriad User Manual
 
-**Version 1.1.2** · Three-stage mixed-methods triangulation for observational social-media research: regression, tuned gradient boosting, and fuzzy-set QCA in one reproducible Python pipeline
+**Version 1.1.2 (main branch update)** · Three-stage mixed-methods triangulation for observational social-media research: regression, tuned gradient boosting, and fuzzy-set QCA in one reproducible Python pipeline
+
+
+See [the current Python replication workflow](validation/README.md). Browser functionality is unchanged. Older validation records under verify/ are historical.
 
 ---
 
@@ -117,8 +120,8 @@ Running the test suite additionally requires `pytest` and `hypothesis`. Reproduc
 | Format | one CSV (or an in-memory `pandas.DataFrame`) |
 | Unit of analysis | one row per case |
 | Outcome | continuous or count, non-negative (modelled as `log1p`) |
-| Antecedents | numeric. **Categorical antecedents must be numerically coded** (integer codes); string columns raise an error in Stage 2 |
-| Missing data | rows with missing values in any model column are dropped listwise per stage |
+| Antecedents | Declare nominal columns (text or numeric labels) in categorical. Other inputs must be numeric. |
+| Missing data | The Python pipeline uses one complete-case sample by default. Set missing to error to stop on incomplete cases. See preprocessing.json. |
 | Sample size | fsQCA convention: intermediate-N designs; the demo corpus has 388 cases |
 
 ### 2.3 Browser Tool
@@ -185,7 +188,7 @@ Artefacts appear in `examples/demo_out/`. If `report.md` and the four PNG figure
 
 ### 4.1 `mixtriad.data` — Schema and Reliability
 
-- **`Schema`** — declares the variable roles once, for the whole pipeline: `outcome`, `antecedents`, `controls`, `dimensions` (an optional variable → theoretical-dimension map used for reporting), `log_transform` (variables replaced by `log1p` before modelling), `categorical` (dummy-coded in Stage 1).
+- **`Schema`** — declares the variable roles once, for the whole pipeline: `outcome`, `antecedents`, `controls`, `dimensions` (an optional variable → theoretical-dimension map used for reporting), `log_transform` (variables replaced by `log1p` before modelling), `categorical` (indicator coding), missing and category_sets.
 - **`krippendorff_alpha`** — inter-coder reliability (interval-data α) for an `(n_items, n_coders)` array with `NaN` marking missing codes. Use it to report agreement on hand-coded antecedents before analysis.
 
 ### 4.2 `mixtriad.regression` — Stage 1
@@ -223,7 +226,7 @@ All public names are importable from the top level: `Schema`, `krippendorff_alph
 
 ```python
 Schema(outcome, antecedents, controls=[], dimensions={},
-       log_transform=[], categorical=[])
+       log_transform=[], categorical=[], missing="drop", category_sets={})
 ```
 
 | Field | Type | Description |
@@ -233,7 +236,9 @@ Schema(outcome, antecedents, controls=[], dimensions={},
 | `controls` | list[str] | Covariates included in Stages 1–2 but never carried into fsQCA |
 | `dimensions` | dict[str, str] | Optional variable → theoretical-dimension map (documentation only) |
 | `log_transform` | list[str] | Variables replaced by `log1p(x)` (as `log_<name>`) before modelling |
-| `categorical` | list[str] | Dummy-coded (drop-first) in Stage 1. Must be **numerically coded**; used as ordinal numeric in Stage 2 |
+| categorical | list[str] | Reference indicators for regression and one-hot encoding fitted inside predictive training folds. Permute the original column as a group. |
+| missing | str | drop or error |
+| category_sets | dict | Map a nominal antecedent to the observed labels that constitute membership. Unmapped nominal variables are excluded from QCA screening. |
 
 `Schema.validate(df)` raises `KeyError` listing any declared column missing from the data.
 
@@ -360,7 +365,9 @@ outcome: engagement              # required
 antecedents: [a, b, c]           # required
 controls: [publication_age]      # optional
 log_transform: [a]               # optional; heavy-tailed variables
-categorical: [c]                 # optional; numerically coded
+categorical: [c]                 # optional nominal labels
+missing: drop
+category_sets: {}
 dimensions: {a: actor, b: content}   # optional; documentation only
 fsqca:                           # optional block
   consistency_cutoff: 0.80
@@ -508,7 +515,7 @@ Load data → assign roles → run the stages in order. Stage 3 pre-selects the 
 
 ### 7.4 Accuracy Relative to the Python Package
 
-The Stage-3 engine is a **line-for-line port** of `mixtriad.fsqca` and is differential-tested against it: all 255 three-condition minterm sets minimise identically with and without logical remainders; calibration agrees to ≤ 3 × 10⁻¹⁶; and on the shipped demo corpus the truth tables, all three solution types, and the necessity tables are identical to the package's `demo_out` artefacts for both outcome directions. Stage 1 uses the same formulas (OLS on log1p, HC1, normal-based p-values, VIF) and agrees with statsmodels to ≤ 10⁻¹² on the demo. The **Check & scope** tab's built-in check replays a brute-force minimum-cover oracle and the calibration invariants inside the browser itself — the same idea as `mixtriad selfcheck` — and continuous integration additionally loads the shipped file headlessly on every commit and asserts the demo's pinned results (Section 9.4).
+Studio is a separate browser implementation. Earlier cross-implementation checks concern the original demonstration. Run the updated MixTriad 1.1.2 Python package from the corresponding commit for the current input handling and all results in the replication tables.
 
 ### 7.5 When to Use the Python Package Instead
 
@@ -581,15 +588,15 @@ The comparison script (`verify/round9/crosscheck.R`) is shipped and re-runnable.
 
 ### 9.3 The Stage-2 Fallback Is Substantively Equivalent
 
-With the optional stack absent, the tuned model is `HistGradientBoostingRegressor` under random search rather than Optuna-tuned XGBoost. On the demo corpus the two paths retain the **same** antecedent set with **identical** downstream fsQCA statistics; only near-tied importance ranks (hence display order) can differ. Absolute Stage-2 metrics differ modestly (demo: tuned RMSE 0.93 with XGBoost vs 1.01 with the fallback). For the analysis of record, install `".[all]"` and report which path ran — the `model` column of `stage2_model_comparison.csv` names it explicitly.
+Without both optional dependencies, the software uses histogram gradient boosting with random search. Selected conditions and metrics can change.
 
 ### 9.4 Continuous Integration
 
-Every commit runs: ruff lint; `sha256sum -c MANIFEST.sha256` (file-integrity gate); the pytest suite (35 tests, including Hypothesis property tests) plus `selfcheck` on Python 3.9, 3.10, 3.11, 3.12 and 3.13 with core dependencies and once on 3.12 with the full optional stack; an end-to-end demo job that executes `mixtriad run` on the shipped corpus, asserts seven key artefacts are non-empty, and uploads the outputs as inspectable CI artefacts; and a headless-browser job that loads `mixtriad_studio.html`, walks the demo through all three stages, and asserts the pinned demo results and the built-in oracle.
+Every commit runs: ruff lint; `sha256sum -c MANIFEST.sha256` (file-integrity gate); the pytest suite (41 tests, including Hypothesis property tests) plus `selfcheck` on Python 3.9, 3.10, 3.11, 3.12 and 3.13 with core dependencies and once on 3.12 with the full optional stack; an end-to-end demo job that executes `mixtriad run` on the shipped corpus, asserts seven key artefacts are non-empty, and uploads the outputs as inspectable CI artefacts; and a headless-browser job that loads `mixtriad_studio.html`, walks the demo through all three stages, and asserts the pinned demo results and the built-in oracle.
 
 ### 9.5 Scope and Limitations
 
-- **Categorical antecedents** must be numerically coded; string columns raise in Stage 2. Stage 1 dummy-codes them; Stage 2 treats the codes as ordinal numeric — acceptable for tree models, but interpret importances of nominal variables with care.
+- **Categorical antecedents** use training-fold one-hot encoding. Define a theory-based crisp set for QCA eligibility. See [input handling](docs/input_handling.md).
 - **Nominal variables do not belong in fsQCA.** Percentile calibration of an unordered code is not meaningful. If a nominal antecedent survives the Stage-2 screen, exclude it from Stage 3 explicitly via `stage3_fsqca(spec, conditions=[...])`.
 - **The outcome calibration is fixed** in 1.1.2: `log1p` with 10/50/90 percentile anchors. Condition anchors are fully overridable; outcome anchors are not.
 - **No directional expectations ⇒ intermediate = conservative.** This is by construction (§5.4); state it when reporting.
@@ -608,9 +615,9 @@ Every commit runs: ruff lint; `sha256sum -c MANIFEST.sha256` (file-integrity gat
 
 ### 10.2 Stage 2 Raises `could not convert string to float`
 
-**Cause:** a categorical antecedent stored as text. Stage 2 requires numeric input.
+**Cause:** numeric text conversion failed. A nominal variable may be missing from the categorical list.
 
-**Fix:** integer-code the column before loading (e.g. `df["topic"] = df["topic"].map({"news": 0, "sports": 1, "meme": 2})`), declare it in `Schema.categorical`, and keep it out of Stage 3 (§9.5).
+**Fix:** declare nominal columns in categorical and verify the numeric fields.
 
 ### 10.3 `stage3_anchors_*.json` Flags `degenerate_percentiles`
 
@@ -670,12 +677,12 @@ A selfcheck failure means the installed copy does not reproduce the built-in ora
 
 - **Repository:** https://github.com/YanjinLyu/mixtriad
 - **Issue tracker:** https://github.com/YanjinLyu/mixtriad/issues
-- **Archived release:** https://doi.org/10.5281/zenodo.22029183
+- **Previous archive:** https://doi.org/10.5281/zenodo.22029183
 
 ### 11.2 Version
 
 - **Current version:** 1.1.2
-- **Released:** 2026-08-20
+- **Release history:** https://github.com/YanjinLyu/mixtriad/releases
 - **License:** MIT
 
 ### 11.3 Author
@@ -686,12 +693,12 @@ A selfcheck failure means the installed copy does not reproduce the built-in ora
 
 ### 11.4 Citation
 
-If you use MixTriad in published work, please cite the accompanying SoftwareX article and the archived software release (DOI above). Machine-readable metadata is in `CITATION.cff`; GitHub's "Cite this repository" button renders it directly.
+If you use MixTriad in published work, please cite the accompanying SoftwareX article and the specific archived software version used. Machine-readable metadata is in `CITATION.cff`; GitHub's "Cite this repository" button renders it directly.
 
 ### 11.5 Testing
 
 ```bash
-python -m pytest tests -q       # 35 tests, incl. Hypothesis property tests
+python -m pytest tests -q       # 41 tests, incl. Hypothesis property tests
 mixtriad selfcheck --full       # built-in oracle, with a Stage-2 pass
 ```
 
@@ -740,7 +747,7 @@ mixtriad/
 ├── mixtriad_studio.html        # zero-install browser companion (Section 7)
 ├── MixTriad_USER_MANUAL.md     # this manual
 ├── examples/                   # dataset generator, YAML config, demo output, real-data pilot
-├── tests/                      # pytest suite (35 tests)
+├── tests/                      # pytest suite (41 tests)
 ├── verify/                     # validation evidence, incl. the R QCA cross-check (round9)
 ├── docs/                       # architecture figure source
 ├── .github/workflows/ci.yml    # CI: lint, manifest, test matrix, e2e demo
@@ -758,6 +765,7 @@ mixtriad/
 | `data` | yes | — | CSV path |
 | `outcome`, `antecedents` | yes | — | `Schema` |
 | `controls`, `log_transform`, `categorical`, `dimensions` | no | empty | `Schema` |
+| missing, category_sets | no | drop, {} | Schema |
 | `fsqca.anchors` | no | 10/50/90 percentiles | `FsqcaSpec.anchors` |
 | `fsqca.directional` | no | none | `FsqcaSpec.directional` |
 | `fsqca.consistency_cutoff` | no | 0.80 | `FsqcaSpec` |
@@ -768,4 +776,4 @@ mixtriad/
 
 ---
 
-*MixTriad 1.1.2 · MIT License · Copyright © 2026 Yanjin Lyu · https://doi.org/10.5281/zenodo.22029183*
+*MixTriad 1.1.2 · MIT License · Copyright © 2026 Yanjin Lyu*

@@ -31,6 +31,8 @@ def direct_calibrate(x: pd.Series, full_non: float, crossover: float,
     if not (full_non < crossover < full_mem):
         raise ValueError("anchors must satisfy full_non < crossover < full_mem")
     x = pd.to_numeric(x, errors="coerce").astype(float)
+    if not np.isfinite(x).all() or not np.isfinite([full_non, crossover, full_mem]).all():
+        raise ValueError("Calibration requires finite values and anchors")
     upper = np.log(0.95 / 0.05) / (full_mem - crossover)
     lower = np.log(0.05 / 0.95) / (full_non - crossover)
     dev = x - crossover
@@ -73,8 +75,18 @@ def pri(cond: np.ndarray, outc: np.ndarray) -> float:
     return float((both - neg) / (denom + EPS))
 
 
+def _check_memberships(memberships, outcome):
+    if not memberships.index.equals(outcome.index):
+        raise ValueError("Align membership and outcome rows before fsQCA")
+    for values in (memberships, outcome):
+        data = values.to_numpy(dtype=float, na_value=np.nan)
+        if not np.isfinite(data).all() or (data < 0).any() or (data > 1).any():
+            raise ValueError("fsQCA requires finite memberships in [0, 1]")
+
+
 def necessity_table(memberships: pd.DataFrame, outcome: pd.Series) -> pd.DataFrame:
     """Necessity consistency/coverage for each condition and its negation."""
+    _check_memberships(memberships, outcome)
     y = outcome.to_numpy()
     rows = []
     for c in memberships.columns:
@@ -122,6 +134,7 @@ def build_truth_table(memberships: pd.DataFrame, outcome: pd.Series,
                       frequency_cutoff: int = 1) -> TruthTable:
     """Assign each case to its best-fitting corner of the property space and
     score every observed configuration for sufficiency."""
+    _check_memberships(memberships, outcome)
     conds = list(memberships.columns)
     M = memberships.to_numpy()
     y = outcome.to_numpy()
@@ -293,6 +306,7 @@ def minimize(tt: TruthTable, memberships: pd.DataFrame, outcome: pd.Series,
     directional expectation are withheld from the intermediate minimization
     (an 'easy counterfactuals only' policy).
     """
+    _check_memberships(memberships, outcome)
     pos = tt.positive_rows
     rem = tt.remainder_rows
     conds = tt.conditions

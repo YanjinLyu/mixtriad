@@ -1,0 +1,25 @@
+{
+  "policy": "drop",
+  "input_rows": 388,
+  "excluded_rows": 0,
+  "retained_rows": 388,
+  "invalid_by_column": {
+    "engagement": 0,
+    "creator_reach": 0,
+    "creator_activity": 0,
+    "audience_youthfulness": 0,
+    "topic_category": 0,
+    "video_duration": 0,
+    "headline_length": 0,
+    "hashtag_count": 0,
+    "emotional_intensity": 0,
+    "visual_realism": 0,
+    "av_coherence": 0,
+    "account_topic_focus": 0,
+    "publication_age": 0
+  },
+  "categorical": [
+    "topic_category"
+  ],
+  "category_sets": {}
+}

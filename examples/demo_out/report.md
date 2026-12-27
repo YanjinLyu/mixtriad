@@ -1,5 +1,9 @@
 # MixTriad report
 
+Complete cases: 388 / 388 (excluded: 0).
+
+Nominal predictors excluded from fsQCA without category_sets: topic_category
+
 ## Stage 1 - regression
 OLS R² = 0.757
 | model            | term                  |   estimate |   std_error |   p_value | sig   |
@@ -23,12 +27,12 @@ OLS R² = 0.757
 ## Stage 2 - tuned gradient boosting
 | model                       |   RMSE |   MAE |    R2 |
 |:----------------------------|-------:|------:|------:|
-| OLS regression              |  1.13  | 0.899 | 0.701 |
-| Random forest (default)     |  1.061 | 0.828 | 0.738 |
-| Gradient boosting (default) |  1.012 | 0.784 | 0.761 |
-| XGBoost (Bayesian-tuned)    |  0.928 | 0.741 | 0.799 |
+| OLS regression              |  1.12  | 0.888 | 0.707 |
+| Random forest (default)     |  1.058 | 0.827 | 0.739 |
+| Gradient boosting (default) |  1.002 | 0.773 | 0.765 |
+| XGBoost (Bayesian-tuned)    |  0.899 | 0.723 | 0.812 |
 
-Retained antecedents (> 0.141): creator_reach, account_topic_focus, emotional_intensity, video_duration
+Retained antecedents (> 0.148): creator_reach, account_topic_focus, emotional_intensity, video_duration
 
 ## Stage 3 - fsQCA (outcome)
 Conditions: creator_reach, account_topic_focus, emotional_intensity, video_duration

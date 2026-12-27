@@ -1,0 +1,8 @@
+.........................................                                [100%]
+=============================== warnings summary ===============================
+tests/test_stress.py::test_nan_rows_are_dropped_not_fatal
+  mixtriad/data.py:86: UserWarning: 11 of 120 rows have missing or non-finite values in declared variables. Using complete cases across stages.
+    out, _ = clean_cases(df, schema)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+41 passed, 1 warning in 12.07s

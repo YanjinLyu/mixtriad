@@ -16,7 +16,7 @@ import pandas as pd
 
 from . import fsqca
 from .boosting import BoostResult, run_boosting
-from .data import Schema
+from .data import Schema, clean_cases
 from .regression import run_regressions
 
 
@@ -34,8 +34,11 @@ class Pipeline:
     """regression -> tuned boosting -> fsQCA, with artefacts written to disk."""
 
     def __init__(self, df: pd.DataFrame, schema: Schema, outdir: str = "mixtriad_out"):
-        self.df, self.schema, self.outdir = df, schema, outdir
+        self.df, self.preprocessing = clean_cases(df, schema)
+        self.schema, self.outdir = schema, outdir
         os.makedirs(outdir, exist_ok=True)
+        with open(os.path.join(outdir, "preprocessing.json"), "w", encoding="utf-8") as fh:
+            json.dump(self.preprocessing, fh, indent=2, default=str)
         self.reg: Dict[str, pd.DataFrame] = {}
         self.boost: Optional[BoostResult] = None
         self.qca: Dict[str, object] = {}
@@ -60,11 +63,22 @@ class Pipeline:
 
     def stage3_fsqca(self, spec: FsqcaSpec = FsqcaSpec(),
                      conditions: Optional[List[str]] = None) -> Dict[str, object]:
-        conds = conditions or (self.boost.retained if self.boost else self.schema.antecedents)
+        unmapped = set(self.schema.categorical) - set(self.schema.category_sets)
+        conds = conditions if conditions is not None else (
+            self.boost.retained if self.boost else [c for c in self.schema.antecedents if c not in unmapped])
+        if not conds or unmapped.intersection(conds):
+            raise ValueError("No eligible conditions or unmapped nominal condition. Define category_sets or select numeric conditions.")
         memb = pd.DataFrame(index=self.df.index)
         anchors_used = {}
         for c in conds:
+            if c in self.schema.category_sets:
+                levels = self.schema.category_sets[c]
+                memb[c] = self.df[c].isin(levels).astype(float)
+                anchors_used[c] = {"type": "crisp", "members": levels}
+                continue
             raw = pd.to_numeric(self.df[c], errors="coerce")
+            if not np.isfinite(raw.astype(float)).all():
+                raise ValueError(f"{c}: incomplete or non-numeric fsQCA condition")
             user_anchor = (spec.anchors or {}).get(c)
             anc = user_anchor or fsqca.percentile_anchors(raw)
             q10, q50, q90 = raw.quantile([.10, .50, .90])
@@ -83,6 +97,8 @@ class Pipeline:
         if spec.negate_outcome:
             y = 1 - y
 
+        if not np.isfinite(memb.to_numpy()).all() or not np.isfinite(y.to_numpy()).all():
+            raise ValueError("Non-finite memberships detected before truth-table construction")
         nec = fsqca.necessity_table(memb, y)
         tt = fsqca.build_truth_table(memb, y, spec.consistency_cutoff,
                                      spec.pri_cutoff, spec.frequency_cutoff)
@@ -190,6 +206,11 @@ class Pipeline:
     # ---------------- report ---------------- #
     def write_report(self):
         lines = ["# MixTriad report", ""]
+        a = self.preprocessing
+        lines += [f"Complete cases: {a['retained_rows']} / {a['input_rows']} (excluded: {a['excluded_rows']}).", ""]
+        excluded = [c for c in self.schema.antecedents if c in self.schema.categorical and c not in self.schema.category_sets]
+        if excluded:
+            lines += ["Nominal predictors excluded from fsQCA without category_sets: " + ", ".join(excluded), ""]
         if self.reg:
             lines += ["## Stage 1 - regression",
                       f"OLS R\u00b2 = {self.reg['ols'].attrs.get('r2')}",

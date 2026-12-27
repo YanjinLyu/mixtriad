@@ -1,0 +1,9 @@
+n,variables,num,total,share
+5,creator_reach|video_duration|emotional_intensity|visual_realism|account_topic_focus,9314,15504,0.6007481940144479
+5,creator_reach|video_duration|emotional_intensity|account_topic_focus,5970,15504,0.38506191950464397
+5,creator_reach|emotional_intensity|account_topic_focus,144,15504,0.009287925696594427
+5,creator_reach|video_duration|emotional_intensity|visual_realism|av_coherence|account_topic_focus,46,15504,0.0029669762641898866
+5,creator_reach|video_duration|account_topic_focus,30,15504,0.001934984520123839
+10,creator_reach|video_duration|emotional_intensity|visual_realism|account_topic_focus,109787,184756,0.5942269804498906
+10,creator_reach|video_duration|emotional_intensity|account_topic_focus,74969,184756,0.40577301955010936
+20,creator_reach|video_duration|emotional_intensity|account_topic_focus,1,1,1.0

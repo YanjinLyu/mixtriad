@@ -17,6 +17,8 @@ controls:
   - publication_age
 log_transform: [creator_reach, creator_activity]
 categorical: [topic_category]
+missing: drop
+category_sets: {}  # Optional crisp set example: {topic_category: [1, 3]}
 dimensions:
   creator_reach: actor
   creator_activity: actor

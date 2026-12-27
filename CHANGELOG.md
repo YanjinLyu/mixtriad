@@ -1,5 +1,14 @@
 # Changelog
 
+## Main branch updates after the v1.1.2 tag
+
+The package version remains 1.1.2. Use the Git commit to identify this revision.
+
+- Validate one sample across stages and export preprocessing.json. Support strict input rejection.
+- Encode nominal predictors inside training folds and permute original variables as groups.
+- Require explicit crisp-set definitions for nominal QCA candidates. Guard against non-finite memberships.
+- Refresh the synthetic example and add input regression tests.
+
 ## v1.1.2 (2026-08-20)
 Metadata and packaging fixes; no runtime change.
 - Author metadata corrected in pyproject.toml, CITATION.cff, .zenodo.json,

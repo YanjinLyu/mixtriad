@@ -1,0 +1,9 @@
+case,retained,dropped,rmse,selected,truth_rows,invalid,recipes
+clean,388,0,0.954,creator_reach|account_topic_focus|emotional_intensity|video_duration,16,0,3
+continuous5,369,19,1.099,creator_reach|account_topic_focus|video_duration,8,0,2
+continuous10,349,39,0.764,creator_reach|account_topic_focus|video_duration,8,0,1
+category5,369,19,1.099,creator_reach|account_topic_focus|video_duration,8,0,2
+outcome5,369,19,1.099,creator_reach|account_topic_focus|video_duration,8,0,2
+multiple5,337,51,1.005,creator_reach|account_topic_focus|video_duration|emotional_intensity|visual_realism,32,0,4
+strings,388,0,0.954,creator_reach|account_topic_focus|emotional_intensity|video_duration,16,0,3
+relabel,388,0,0.954,creator_reach|account_topic_focus|emotional_intensity|video_duration,16,0,3
