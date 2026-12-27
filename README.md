@@ -67,7 +67,7 @@ pip install -e .            # core (numpy, pandas, scikit-learn, statsmodels, ma
 pip install -e ".[all]"     # + xgboost, optuna, shap (recommended)
 ```
 
-Python ≥ 3.9. Without the optional extras the pipeline transparently falls back to
+Python ≥ 3.10. The CI matrix covers Python 3.10 through 3.13 on Ubuntu 24.04. Without the optional extras the pipeline transparently falls back to
 scikit-learn's `HistGradientBoostingRegressor` with random search.
 
 ## Quick start (CLI)

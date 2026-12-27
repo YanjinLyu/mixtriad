@@ -53,7 +53,7 @@ The package was developed for a study of the virality of AI-generated misinforma
 
 | Layer | Technology |
 |---|---|
-| Language | Python ≥ 3.9 |
+| Language | Python ≥ 3.10 |
 | Numerical core | NumPy |
 | Data handling | pandas (+ tabulate for the Markdown report) |
 | Statistical models | statsmodels (Stage 1), scikit-learn (Stage 2) |
@@ -61,7 +61,7 @@ The package was developed for a study of the virality of AI-generated misinforma
 | fsQCA engine | Pure Python/NumPy, no external QCA dependency |
 | Figures | matplotlib (Agg backend; safe on headless servers) |
 | Packaging | setuptools / PEP 621 (`pyproject.toml`) |
-| Continuous integration | GitHub Actions — ruff lint, integrity manifest, Python 3.9–3.13 test matrix, full-stack job, end-to-end demo run |
+| Continuous integration | GitHub Actions — ruff lint, integrity manifest, Python 3.10–3.13 test matrix, full-stack job, end-to-end demo run |
 | Integrity | `MANIFEST.sha256` covering every distributed file |
 | License | MIT |
 
@@ -83,7 +83,7 @@ The CLI and API routes execute identical code paths and write identical artefact
 
 | Item | Minimum | Recommended |
 |---|---|---|
-| Python | 3.9 | 3.12 |
+| Python | 3.10 | 3.12 |
 | Operating system | Linux, macOS, Windows | any (pure-Python package; CI runs Ubuntu) |
 | Memory | 2 GB | 4 GB |
 | Disk | 200 MB including dependencies | 500 MB with the optional stack |
@@ -592,7 +592,7 @@ Without both optional dependencies, the software uses histogram gradient boostin
 
 ### 9.4 Continuous Integration
 
-Every commit runs: ruff lint; `sha256sum -c MANIFEST.sha256` (file-integrity gate); the pytest suite (41 tests, including Hypothesis property tests) plus `selfcheck` on Python 3.9, 3.10, 3.11, 3.12 and 3.13 with core dependencies and once on 3.12 with the full optional stack; an end-to-end demo job that executes `mixtriad run` on the shipped corpus, asserts seven key artefacts are non-empty, and uploads the outputs as inspectable CI artefacts; and a headless-browser job that loads `mixtriad_studio.html`, walks the demo through all three stages, and asserts the pinned demo results and the built-in oracle.
+Every commit runs: ruff lint; `sha256sum -c MANIFEST.sha256` (file-integrity gate); the pytest suite (41 tests, including Hypothesis property tests) plus `selfcheck` on Python 3.10, 3.11, 3.12 and 3.13 with core dependencies and once on 3.12 with the full optional stack; an end-to-end demo job that executes `mixtriad run` on the shipped corpus, asserts seven key artefacts are non-empty, and uploads the outputs as inspectable CI artefacts; and a headless-browser job that loads `mixtriad_studio.html`, walks the demo through all three stages, and asserts the pinned demo results and the built-in oracle.
 
 ### 9.5 Scope and Limitations
 
@@ -702,7 +702,7 @@ python -m pytest tests -q       # 41 tests, incl. Hypothesis property tests
 mixtriad selfcheck --full       # built-in oracle, with a Stage-2 pass
 ```
 
-Continuous integration runs both on every commit across Python 3.9–3.13, verifies the integrity manifest, and executes the full demo pipeline end-to-end (§9.4).
+Continuous integration runs both on every commit across Python 3.10–3.13, verifies the integrity manifest, and executes the full demo pipeline end-to-end (§9.4).
 
 ---
 

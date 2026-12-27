@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,8 +7,8 @@ name = "mixtriad"
 version = "1.1.2"
 description = "Three-stage mixed-methods triangulation: regression, tuned gradient boosting, and fuzzy-set QCA for observational social-media research"
 readme = "README.md"
-requires-python = ">=3.9"
-license = {text = "MIT"}
+requires-python = ">=3.10"
+license = "MIT"
 authors = [{name = "Yanjin Lyu", email = "lv.yan.jin.2009@163.com"}]
 dependencies = ["numpy>=1.23", "pandas>=1.5", "scikit-learn>=1.2", "matplotlib>=3.6", "statsmodels>=0.14.5", "tabulate>=0.9", "pyyaml>=6.0"]
 
@@ -25,6 +25,7 @@ mixtriad = "mixtriad.cli:main"
 include = ["mixtriad*"]
 
 [tool.ruff]
+target-version = "py310"
 line-length = 100
 
 [tool.ruff.lint]

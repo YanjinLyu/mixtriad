@@ -4,6 +4,11 @@ Stage 1  parametric regression (OLS on log outcome + negative binomial)
 Stage 2  Bayesian-optimised gradient boosting with permutation importance
 Stage 3  fuzzy-set QCA (calibration, necessity, truth table, minimisation)
 """
+import sys
+
+if sys.version_info < (3, 10):
+    raise ImportError("MixTriad requires Python 3.10 or newer. Use Python 3.12 to reproduce the example.")
+
 from . import fsqca
 from .boosting import BoostResult, run_boosting
 from .data import Schema, krippendorff_alpha
